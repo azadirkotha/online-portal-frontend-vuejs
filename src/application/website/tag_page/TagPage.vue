@@ -3,19 +3,8 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue"
 import { useRoute } from "vue-router";
 import { useCrudStore } from "@/store/crud";
 import CategoryNewsItem from "./components/CategoryNewsItem.vue";
-import AdBox from "../news_details/components/AdBanner.vue";
-
-// Banner at the top of the tag page. Replace with a real creative: { href, image } is enough.
-const ad = {
-  href: "#",
-  headline: "নিরাপদ জীবন বীমা",
-  text: "পরিবারের ভবিষ্যৎ সুরক্ষিত করুন মাত্র মাসিক ৫০০ টাকা থেকে।",
-  cta: "বিস্তারিত জানুন",
-  bg: "#12355b",
-  color: "#fff",
-  accent: "#f7c948",
-  accentText: "#12355b",
-};
+import AdBanner from "@/components/ads/AdBanner.vue";
+import AdPopup from "@/components/ads/AdPopup.vue";
 
 const crud = useCrudStore();
 const route = useRoute();
@@ -152,8 +141,8 @@ watch(() => route.params.slug, (slug, oldSlug) => {
     <p v-else-if="initialLoading" class="state" role="status">লোড হচ্ছে ...</p>
 
     <template v-else-if="tag">
-      <!-- Ad at the top of the page -->
-      <AdBox :ad="ad" />
+      <!-- Ad at the top of the page (from the backend: tag_banner_1) -->
+      <AdBanner page="tag" name="tag_banner_1" />
 
       <!-- Compact page heading -->
       <header class="hero">
@@ -179,6 +168,9 @@ watch(() => route.params.slug, (slug, oldSlug) => {
       </p>
       <p v-if="done && items.length" class="state end">সব খবর দেখানো হয়েছে।</p>
     </template>
+
+    <!-- Popup ad (rules live in the popupAd store, ad comes from the backend) -->
+    <AdPopup />
   </div>
 </template>
 

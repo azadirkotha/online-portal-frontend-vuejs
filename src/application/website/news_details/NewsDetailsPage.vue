@@ -3,11 +3,19 @@ import { ref, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import { useCrudStore } from "@/store/crud";
 import ArticleBody from "./components/ArticleBody.vue";
-import AdBanner from "./components/AdBanner.vue";
-import AdBox from "../landing_page/components/AdBox.vue";
+import AdBox from "@/components/ads/AdBox.vue";
+import AdBanner from "@/components/ads/AdBanner.vue";
+import AdPopup from "@/components/ads/AdPopup.vue";
 import RelatedNews from "./components/RelatedNews.vue";
-import { ads } from "../landing_page/mockNews.js";
-import { bannerAds } from "./mockArticles.js";
+
+/*
+  Ads on this page come from the backend (Admin -> Ads -> place them in these spots):
+    article_banner_1   leaderboard above the story (here)
+    article_box_1      sidebar, top (here)
+    article_box_2      sidebar, sticky: follows the reader (here)
+    article_box_3      rectangle inside the story text, after the 2nd paragraph (ArticleBody)
+    article_banner_2   banner at the end of every story (ArticleBody)
+*/
 
 const MAX_EXTRA = 5; // how many more stories are appended after the first one
 
@@ -139,7 +147,7 @@ watch(() => route.params.slug, (slug) => slug && init(slug));
 <template>
   <div class="details-page">
     <!-- ad 1: leaderboard above the story -->
-    <AdBanner :ad="bannerAds.top" size="leaderboard" />
+    <AdBanner page="article" name="article_banner_1" />
 
     <p v-if="notFound" class="state">দুঃখিত, খবরটি খুঁজে পাওয়া যায়নি। <router-link to="/">হোম পেজে ফিরে যান</router-link></p>
     <p v-else-if="failed" class="state">খবর লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। <router-link to="/">হোম পেজে ফিরে যান</router-link></p>
@@ -150,7 +158,7 @@ watch(() => route.params.slug, (slug) => slug && init(slug));
 
         <template v-for="(a, i) in articles" :key="a.id">
           <div v-if="i > 0" class="next-divider"><span>পরবর্তী খবর</span></div>
-          <ArticleBody :article="a" :ads="bannerAds" />
+          <ArticleBody :article="a" />
         </template>
 
         <div v-if="articles.length" ref="sentinel" class="sentinel" aria-hidden="true"></div>
@@ -164,13 +172,16 @@ watch(() => route.params.slug, (slug) => slug && init(slug));
       </main>
 
       <aside class="sidebar">
-        <AdBox v-if="ads[0]" :ad="ads[0]" />
+        <AdBox page="article" name="article_box_1" />
         <RelatedNews v-if="related.length" :items="related" />
-        <div v-if="ads[1]" class="sticky-ad">
-          <AdBox :ad="ads[1]" />
+        <div class="sticky-ad">
+          <AdBox page="article" name="article_box_2" />
         </div>
       </aside>
     </div>
+
+    <!-- Popup ad (rules live in the popupAd store, ad comes from the backend) -->
+    <AdPopup />
   </div>
 </template>
 

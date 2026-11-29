@@ -3,19 +3,8 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue"
 import { useRoute } from "vue-router";
 import { useCrudStore } from "@/store/crud";
 import CategoryNewsItem from "./components/CategoryNewsItem.vue";
-import AdBox from "../news_details/components/AdBanner.vue";
-
-// Banner shown between today's and older news. Replace with a real creative: { href, image } is enough.
-const ad = {
-  href: "#",
-  headline: "নিরাপদ জীবন বীমা",
-  text: "পরিবারের ভবিষ্যৎ সুরক্ষিত করুন মাত্র মাসিক ৫০০ টাকা থেকে।",
-  cta: "বিস্তারিত জানুন",
-  bg: "#12355b",
-  color: "#fff",
-  accent: "#f7c948",
-  accentText: "#12355b",
-};
+import AdBanner from "@/components/ads/AdBanner.vue";
+import AdPopup from "@/components/ads/AdPopup.vue";
 
 const GRID_COUNT = 6; // today's stories beside the lead (3 columns x 2 rows); the rest go in a row below
 
@@ -202,8 +191,8 @@ watch(() => route.params.slug, (slug, oldSlug) => {
         </div>
       </section>
 
-      <!-- Ad between today's and older news -->
-      <AdBox v-if="hasNews" :ad="ad" />
+      <!-- Ad between today's and older news (from the backend: category_banner_1) -->
+      <AdBanner v-if="hasNews" page="category" name="category_banner_1" />
 
       <!-- Older news: always shown; one grid, rows added as more load -->
       <section aria-label="পুরনো খবর">
@@ -222,6 +211,9 @@ watch(() => route.params.slug, (slug, oldSlug) => {
       </p>
       <p v-if="done && older.length" class="state end">সব খবর দেখানো হয়েছে।</p>
     </template>
+
+    <!-- Popup ad (rules live in the popupAd store, ad comes from the backend) -->
+    <AdPopup />
   </div>
 </template>
 

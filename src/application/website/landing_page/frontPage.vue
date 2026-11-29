@@ -9,34 +9,18 @@ import TabbedSidebar from "./components/TabbedSidebar.vue";
 import FeaturedPair from "./components/FeaturedPair.vue";
 import CategorySection from "./components/CategorySection.vue";
 import LazySection from "@/components/LazySection.vue";
-import AdBox from "./components/AdBox.vue";
-import AdBanner from "../news_details/components/AdBanner.vue";
-// Only the ticker and the sidebar ads still come from mock data (not in the API yet)
-import { ads } from "./mockNews.js";
+import AdBox from "@/components/ads/AdBox.vue";
+import AdBanner from "@/components/ads/AdBanner.vue";
+import AdPopup from "@/components/ads/AdPopup.vue";
 
-// Banners above and below the special section. Placeholder creatives: replace with real ones.
-const bannerAds = {
-  before: {
-    href: "#",
-    headline: "দ্রুত ও নিরাপদ মোবাইল ব্যাংকিং",
-    text: "ঘরে বসেই লেনদেন করুন, মাত্র কয়েক সেকেন্ডে।",
-    cta: "এখনই শুরু করুন",
-    bg: "#0b3d2e",
-    color: "#fff",
-    accent: "#f7c948",
-    accentText: "#0b3d2e",
-  },
-  after: {
-    href: "#",
-    headline: "নিরাপদ জীবন বীমা",
-    text: "পরিবারের ভবিষ্যৎ সুরক্ষিত করুন মাত্র মাসিক ৫০০ টাকা থেকে।",
-    cta: "বিস্তারিত জানুন",
-    bg: "#12355b",
-    color: "#fff",
-    accent: "#f7c948",
-    accentText: "#12355b",
-  },
-};
+/*
+  Ads on this page come from the backend (Admin -> Ads -> place them in these spots):
+    home_box_1, home_box_2      sidebar boxes
+    home_banner_1               under the front page, above the special section
+    home_banner_2               under the special section, above the first category
+    home_banner_3               in the category list, after the 3rd category
+  A spot with no ad booked shows nothing.
+*/
 
 const crud = useCrudStore();
 const loading = ref(true);
@@ -158,29 +142,32 @@ onMounted(async () => {
         <section class="col col-right">
           <TabbedSidebar :tabs="sidebarTabs" />
           <div class="ad-stack">
-            <AdBox v-for="(ad, i) in ads" :key="i" :ad="ad" />
+            <AdBox page="home" name="home_box_1" />
+            <AdBox page="home" name="home_box_2" />
           </div>
         </section>
       </div>
 
-      <!-- Special section with a banner above and below it: rendered when it is about to be seen -->
+      <!-- Banner between the front page and everything below it. Always here, even if there is no special news. -->
+      <AdBanner page="home" name="home_banner_1" />
+
+      <!-- Special section: rendered when it is about to be seen, with a banner under it -->
       <LazySection v-if="featuredPair.length" variant="featured" :min-height="560">
-        <div class="banner">
-          <AdBanner :ad="bannerAds.before" size="leaderboard" />
-        </div>
-
         <FeaturedPair :stories="featuredPair" />
-
-        <div class="banner">
-          <AdBanner :ad="bannerAds.after" size="leaderboard" />
-        </div>
+        <AdBanner page="home" name="home_banner_2" />
       </LazySection>
 
-      <!-- One lazy block per category section -->
-      <LazySection v-for="sec in categorySections" :key="sec.slug" variant="category" :min-height="380">
-        <CategorySection :title="sec.title" :slug="sec.slug" :items="sec.items" />
-      </LazySection>
+      <!-- One lazy block per category section; a banner after the 3rd one -->
+      <template v-for="(sec, i) in categorySections" :key="sec.slug">
+        <LazySection variant="category" :min-height="380">
+          <CategorySection :title="sec.title" :slug="sec.slug" :items="sec.items" />
+        </LazySection>
+        <AdBanner v-if="i === 2 && categorySections.length > 3" page="home" name="home_banner_3" />
+      </template>
     </template>
+
+    <!-- Popup ad (rules live in the popupAd store, ad comes from the backend) -->
+    <AdPopup />
   </div>
 </template>
 
@@ -199,9 +186,6 @@ onMounted(async () => {
 
 /* shown in the left / center columns when there is no news */
 .no-news { text-align: center; color: #777; font-size: 0.9375rem; padding: 2.5rem 0.75rem; margin: 0; }
-
-/* banners above and below the special section */
-.banner { margin: 0 0 1.875rem; }
 
 /* Newspaper front page: heavy double rules frame it, thin rules divide columns */
 .front-page {

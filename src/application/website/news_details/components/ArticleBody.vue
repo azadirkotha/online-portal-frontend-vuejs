@@ -1,12 +1,11 @@
 <script setup>
 import { computed, defineProps } from "vue";
-import AdBanner from "./AdBanner.vue";
+import AdBanner from "@/components/ads/AdBanner.vue";
 import ShareButtons from "./ShareButtons.vue";
 import ArticleComments from "./ArticleComments.vue";
 
 const props = defineProps({
   article: { type: Object, required: true },
-  ads: { type: Object, required: true },
 });
 
 // Crawler-friendly share URL served by the backend: https://<backend>/share/<slug>
@@ -60,8 +59,8 @@ const blocks = computed(() => {
     <div class="body">
       <template v-for="(html, i) in blocks" :key="i">
         <div v-html="html"></div>
-        <!-- ad 2: rectangle inside the article text -->
-        <AdBanner v-if="i === 1" :ad="ads.inline" size="rectangle" />
+        <!-- rectangle inside the article text (backend place: article_box_3, a box) -->
+        <AdBanner v-if="i === 1" page="article" name="article_box_3" size="rectangle" />
       </template>
     </div>
 
@@ -75,8 +74,8 @@ const blocks = computed(() => {
 
     <ArticleComments :slug="article.slug" />
 
-    <!-- ad 3: banner at the end of every article -->
-    <AdBanner :ad="ads.end" size="leaderboard" />
+    <!-- banner at the end of every article (backend place: article_banner_2) -->
+    <AdBanner page="article" name="article_banner_2" size="leaderboard" />
   </article>
 </template>
 
