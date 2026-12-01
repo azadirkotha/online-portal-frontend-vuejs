@@ -1,5 +1,8 @@
+<!-- CategorySection.vue -->
 <script setup>
 import { computed, defineProps } from 'vue'
+import PlayIcon from './PlayIcon.vue'
+import ViewCount from './ViewCount.vue'
 
 const MAX_OTHERS = 8; // stories shown beside the lead
 
@@ -24,9 +27,15 @@ const showEnd = computed(() => others.value.length < MAX_OTHERS);
     <div class="layout">
       <!-- first story: full card with short details -->
       <article v-if="items[0]" class="news-card">
-        <img :src="items[0].image" alt="" />
+        <router-link class="thumb" :to="'/news/' + encodeURIComponent(items[0].slug)" tabindex="-1" aria-hidden="true">
+          <img :src="items[0].image" alt="" />
+          <PlayIcon v-if="items[0].isVideo" size="lg" />
+        </router-link>
         <div class="news-content">
-          <span class="news-date">{{ items[0].date }}</span>
+          <div class="meta">
+            <span class="news-date">{{ items[0].date }}</span>
+            <ViewCount :count="items[0].views" />
+          </div>
           <router-link :to="'/news/' + encodeURIComponent(items[0].slug)"><h3>{{ items[0].title }}</h3></router-link>
           <p v-if="items[0].summary" class="details">{{ items[0].summary }}</p>
         </div>
@@ -35,10 +44,16 @@ const showEnd = computed(() => others.value.length < MAX_OTHERS);
       <!-- other stories: compact rows, two columns, up to 8 -->
       <ul class="compact" :class="{ full: !showEnd }">
         <li v-for="n in others" :key="n.id" class="row">
-          <img :src="n.image" alt="" />
+          <router-link class="thumb" :to="'/news/' + encodeURIComponent(n.slug)" tabindex="-1" aria-hidden="true">
+            <img :src="n.image" alt="" />
+            <PlayIcon v-if="n.isVideo" size="sm" />
+          </router-link>
           <div>
             <router-link :to="'/news/' + encodeURIComponent(n.slug)"><h4>{{ n.title }}</h4></router-link>
-            <span class="news-date">{{ n.date }}</span>
+            <div class="meta">
+              <span class="news-date">{{ n.date }}</span>
+              <ViewCount :count="n.views" />
+            </div>
           </div>
         </li>
         <li v-if="showEnd" class="end-note">আর কোনো খবর পাওয়া যায়নি।</li>
@@ -67,9 +82,12 @@ a { color: inherit; text-decoration: none; }
   display: flex; flex-direction: column;
 }
 .news-card:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(0, 106, 78, 0.15); border-top-color: #006a4e; }
-.news-card img { width: 100%; flex: 1; min-height: 12.5rem; object-fit: cover; display: block; }
+/* the big photo grows to fill the card; the image is laid over its box */
+.news-card .thumb { position: relative; display: block; flex: 1; min-height: 12.5rem; }
+.news-card .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .news-content { padding: 0.875rem; }
-.news-date { font-size: 0.75rem; color: #999; display: block; margin-bottom: 0.375rem; }
+.meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.125rem 0.625rem; font-size: 0.75rem; color: #999; margin-bottom: 0.375rem; }
+.news-date { font-size: inherit; color: inherit; }
 h3 { font-size: 1.0625rem; line-height: 1.45; font-weight: 600; margin: 0; color: #222; }
 .news-card a:hover h3 { color: #f21b3f; }
 .details {
@@ -89,9 +107,11 @@ h3 { font-size: 1.0625rem; line-height: 1.45; font-weight: 600; margin: 0; color
 .row:nth-child(-n + 2) { padding-top: 0; }
 /* a full list (8 stories) ends without a rule, like before */
 .compact.full .row:nth-last-child(-n + 2) { border-bottom: 0; padding-bottom: 0; }
-.compact img { width: 6rem; height: 4.25rem; object-fit: cover; display: block; }
+.row .thumb { position: relative; display: block; width: 6rem; height: 4.25rem; }
+.row .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 h4 { font-size: 0.875rem; line-height: 1.45; font-weight: 600; margin: 0 0 0.25rem; }
 .row:hover h4 { color: #f21b3f; }
+.row .meta { font-size: 0.75rem; margin-bottom: 0; }
 
 /* closes a short list like the end of a newspaper column */
 .end-note {
@@ -108,8 +128,8 @@ h4 { font-size: 0.875rem; line-height: 1.45; font-weight: 600; margin: 0 0 0.25r
 @media (max-width: 600px) {
   .compact { column-gap: 0.75rem; }
   .row { grid-template-columns: 3.5rem 1fr; gap: 0.5rem; }
-  .compact img { width: 3.5rem; height: 3.5rem; }
+  .row .thumb { width: 3.5rem; height: 3.5rem; }
   h4 { font-size: 0.78125rem; }
-  .news-date { font-size: 0.6875rem; }
+  .meta, .row .meta { font-size: 0.6875rem; }
 }
 </style>

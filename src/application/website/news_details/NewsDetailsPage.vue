@@ -52,6 +52,10 @@ const normalize = (a) => ({
   category: a.categories?.[0]?.name || "",
   categorySlug: a.categories?.[0]?.slug || "",
   tags: a.tags || [],
+  // video story: the file the custom player plays (the featured photo is its poster)
+  isVideo: a.media_type === "video",
+  videoUrl: a.video_url || "",
+  videoMime: a.video_mime || "",
 });
 
 const normalizeRelated = (a) => ({
@@ -60,6 +64,8 @@ const normalizeRelated = (a) => ({
   title: a.title,
   thumb: a.featured_image,
   date: formatDate(a.published_at),
+  isVideo: a.media_type === "video",
+  views: a.view_count || 0,
 });
 
 const fetchArticle = (slug) => crud.getRaw(`/articles/${encodeURIComponent(slug)}`);

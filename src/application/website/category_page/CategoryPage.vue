@@ -5,6 +5,8 @@ import { useCrudStore } from "@/store/crud";
 import CategoryNewsItem from "./components/CategoryNewsItem.vue";
 import AdBanner from "@/components/ads/AdBanner.vue";
 import AdPopup from "@/components/ads/AdPopup.vue";
+import PlayIcon from "./components/PlayIcon.vue";
+import ViewCount from "./components/ViewCount.vue";
 
 const GRID_COUNT = 6; // today's stories beside the lead (3 columns x 2 rows); the rest go in a row below
 
@@ -18,6 +20,7 @@ const formatDate = (iso) => {
   return d.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
 };
 
+// `isVideo` drives the play icon, `views` the view count
 const normalize = (a) => ({
   id: a.id,
   title: a.title,
@@ -26,6 +29,8 @@ const normalize = (a) => ({
   caption: a.featured_image_caption,
   date: formatDate(a.published_at),
   to: "/news/" + encodeURIComponent(a.slug),
+  isVideo: a.media_type === "video",
+  views: a.view_count || 0,
 });
 
 const category = ref(null);
@@ -158,22 +163,34 @@ watch(() => route.params.slug, (slug, oldSlug) => {
       <section v-if="mainStory" class="top" aria-label="প্রধান খবর">
         <article class="top-main">
           <figure class="main-photo">
-            <router-link :to="mainStory.to"><img :src="mainStory.image" :alt="mainStory.caption" /></router-link>
+            <router-link :to="mainStory.to" class="thumb">
+              <img :src="mainStory.image" :alt="mainStory.caption" />
+              <PlayIcon v-if="mainStory.isVideo" size="lg" />
+            </router-link>
             <figcaption>{{ mainStory.caption }}</figcaption>
           </figure>
           <h2><router-link :to="mainStory.to">{{ mainStory.title }}</router-link></h2>
-          <time class="date">{{ mainStory.date }}</time>
+          <div class="meta">
+            <time>{{ mainStory.date }}</time>
+            <ViewCount :count="mainStory.views" />
+          </div>
           <p class="details">{{ mainStory.summary }}</p>
-          <router-link :to="mainStory.to" class="read-more">বিস্তারিত পড়ুন</router-link>
+          <router-link :to="mainStory.to" class="read-more">{{ mainStory.isVideo ? 'ভিডিও দেখুন' : 'বিস্তারিত পড়ুন' }}</router-link>
         </article>
 
         <div class="top-right">
           <span class="grid-label">আজকের খবর</span>
           <div v-if="gridItems.length" class="grid">
             <article v-for="n in gridItems" :key="n.id" class="tile">
-              <router-link :to="n.to" class="tile-pic"><img :src="n.image" alt="" /></router-link>
+              <router-link :to="n.to" class="tile-pic">
+                <img :src="n.image" alt="" />
+                <PlayIcon v-if="n.isVideo" size="sm" />
+              </router-link>
               <h3><router-link :to="n.to">{{ n.title }}</router-link></h3>
-              <time>{{ n.date }}</time>
+              <div class="meta">
+                <time>{{ n.date }}</time>
+                <ViewCount :count="n.views" />
+              </div>
             </article>
           </div>
           <p v-else class="empty">আজকের আর কোনো খবর পাওয়া যায়নি।</p>
@@ -246,6 +263,7 @@ watch(() => route.params.slug, (slug, oldSlug) => {
 .top-main { min-width: 0; padding-right: 1.5rem; border-right: 1px solid #222; }
 
 .main-photo { margin: 0 0 0.5rem; }
+.thumb { position: relative; display: block; }
 .main-photo img { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
 .main-photo figcaption {
   font-size: 0.75rem; line-height: 1.45; color: #666; padding-top: 0.25rem; margin-top: 0.25rem; border-top: 2px solid #006a4e;
@@ -254,7 +272,8 @@ watch(() => route.params.slug, (slug, oldSlug) => {
 .top-main h2 { font-family: 'Noto Serif Bengali', serif; font-size: 1.5rem; line-height: 1.35; margin: 0 0 0.25rem; }
 .top-main h2 a { color: #006a4e; text-decoration: none; }
 .top-main h2 a:hover { color: #f21b3f; }
-.date { font-size: 0.75rem; color: #888; display: block; margin-bottom: 0.375rem; }
+.meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.125rem 0.75rem; font-size: 0.75rem; color: #888; }
+.top-main .meta { margin-bottom: 0.375rem; }
 .details {
   font-size: 0.875rem; line-height: 1.7; color: #444; margin: 0 0 0.5rem;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
@@ -274,7 +293,7 @@ watch(() => route.params.slug, (slug, oldSlug) => {
 .tile:nth-child(3n) { padding-right: 0; border-right: 0; }
 .tile:nth-child(n + 4) { padding-top: 0.875rem; border-top: 1px solid #d8d8d8; }
 .tile:last-child { border-right: 0; }
-.tile-pic { display: block; }
+.tile-pic { position: relative; display: block; }
 .tile img { width: 100%; display: block; aspect-ratio: 3 / 2; object-fit: cover; }
 .tile h3 {
   font-size: 0.875rem; line-height: 1.5; font-weight: 600; margin: 0.5rem 0 0.25rem;
@@ -282,7 +301,7 @@ watch(() => route.params.slug, (slug, oldSlug) => {
 }
 .tile h3 a { color: #222; text-decoration: none; }
 .tile h3 a:hover { color: #f21b3f; }
-.tile time { font-size: 0.71875rem; color: #888; }
+.tile .meta { font-size: 0.71875rem; gap: 0.125rem 0.5rem; }
 
 .plain-rule { border-top: 1px solid #222; margin: 1.375rem 0 1.25rem; }
 

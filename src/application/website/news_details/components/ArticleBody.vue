@@ -1,6 +1,7 @@
 <script setup>
 import { computed, defineProps } from "vue";
 import AdBanner from "@/components/ads/AdBanner.vue";
+import VideoPlayer from "./VideoPlayer.vue";
 import ShareButtons from "./ShareButtons.vue";
 import ArticleComments from "./ArticleComments.vue";
 
@@ -51,7 +52,12 @@ const blocks = computed(() => {
 
     <ShareButtons :url="shareUrl" :title="article.title" />
 
-    <figure class="photo">
+    <!-- video story: the player (the featured photo is its poster); written story: the photo -->
+    <template v-if="article.isVideo && article.videoUrl">
+      <VideoPlayer class="video" :src="article.videoUrl" :poster="article.image" :title="article.title" />
+      <p v-if="article.caption" class="video-caption">{{ article.caption }}</p>
+    </template>
+    <figure v-else class="photo">
       <img :src="article.image" :alt="article.caption" />
       <figcaption>{{ article.caption }}</figcaption>
     </figure>
@@ -100,6 +106,12 @@ h1 {
 .photo img { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
 .photo figcaption {
   font-size: 0.8125rem; line-height: 1.5; color: #666; padding-top: 0.375rem; margin-top: 0.375rem;
+  border-top: 2px solid #006a4e;
+}
+
+.video { margin: 0 0 0.5rem; }
+.video-caption {
+  font-size: 0.8125rem; line-height: 1.5; color: #666; margin: 0 0 1.25rem; padding-top: 0.375rem;
   border-top: 2px solid #006a4e;
 }
 

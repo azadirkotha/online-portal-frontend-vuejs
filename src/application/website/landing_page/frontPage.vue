@@ -6,6 +6,7 @@ import LeadStory from "./components/LeadStory.vue";
 import CenterStoryCard from "./components/CenterStoryCard.vue";
 import SideStory from "./components/SideStory.vue";
 import TabbedSidebar from "./components/TabbedSidebar.vue";
+import VideoCarousel from "./components/VideoCarousel.vue";
 import FeaturedPair from "./components/FeaturedPair.vue";
 import CategorySection from "./components/CategorySection.vue";
 import LazySection from "@/components/LazySection.vue";
@@ -29,6 +30,7 @@ const failed = ref(false);
 const CENTER_COUNT = 6;
 const LEFT_COUNT = 6;
 const CATEGORY_OTHERS = 8;
+const VIDEO_SLIDES = 12;                     // slides in the front-page video carousel
 const FEATURED_SLUGS = ["special", "crime"]; // shown in the "বিশেষ আয়োজন" block
 const HIDDEN_SLUGS = ["featured"];           // not used anywhere on the frontpage
 
@@ -39,6 +41,7 @@ const formatDate = (iso) => {
   return d.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
 };
 
+// One shape for every card on the page. `isVideo` drives the play icon, `views` the view count.
 const normalize = (a) =>
   a
     ? {
@@ -50,6 +53,8 @@ const normalize = (a) =>
         caption: a.featured_image_caption,
         date: formatDate(a.published_at),
         kind: a.kind,
+        isVideo: a.media_type === "video",
+        views: a.view_count || 0,
       }
     : null;
 
@@ -58,6 +63,9 @@ const home = computed(() => crud.rawData || {});
 const lead = computed(() => normalize(home.value.lead));
 const centerStories = computed(() => (home.value.center || []).slice(0, CENTER_COUNT).map(normalize));
 const leftStories = computed(() => (home.value.left || []).slice(0, LEFT_COUNT).map(normalize));
+
+// newest videos (comes with /home), one per carousel slide
+const videoSlides = computed(() => (home.value.videos || []).slice(0, VIDEO_SLIDES).map(normalize));
 
 const sidebarTabs = computed(() => ({
   editorial: (home.value.editorials || []).map(normalize),
@@ -140,6 +148,8 @@ onMounted(async () => {
         </section>
 
         <section class="col col-right">
+          <!-- video carousel: one video per slide, arrows only (shows nothing when there are no videos) -->
+          <VideoCarousel :items="videoSlides" />
           <TabbedSidebar :tabs="sidebarTabs" />
           <div class="ad-stack">
             <AdBox page="home" name="home_box_1" />

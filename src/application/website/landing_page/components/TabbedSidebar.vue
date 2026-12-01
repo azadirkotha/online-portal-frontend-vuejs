@@ -1,5 +1,7 @@
+<!-- TabbedSidebar.vue -->
 <script setup>
 import { ref, defineProps } from "vue";
+import ViewCount from './ViewCount.vue'
 defineProps({ tabs: { type: Object, required: true } });
 
 const labels = { editorial: "সম্পাদকীয়", opinion: "মতামত" };
@@ -28,7 +30,10 @@ const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮
           <div>
             <router-link :to="'/news/' + encodeURIComponent(item.slug)">{{ item.title }}</router-link>
             <span v-if="item.author" class="author">{{ item.author }}</span>
-            <time>{{ item.date }}</time>
+            <div class="meta">
+              <time>{{ item.date }}</time>
+              <ViewCount :count="item.views" />
+            </div>
           </div>
         </li>
       </ol>
@@ -38,7 +43,10 @@ const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮
         <li v-for="item in tabs[active]" :key="item.id">
           <router-link :to="'/news/' + encodeURIComponent(item.slug)">{{ item.title }}</router-link>
           <span v-if="item.author" class="author">{{ item.author }}</span>
-          <time>{{ item.date }}</time>
+          <div class="meta">
+            <time>{{ item.date }}</time>
+            <ViewCount :count="item.views" />
+          </div>
         </li>
       </ul>
     </template>
@@ -61,7 +69,7 @@ li { padding: 0.75rem 0; border-bottom: 1px solid #e2e2e2; }
 li:last-child { border-bottom: 0; }
 a { font-size: 0.875rem; line-height: 1.5; font-weight: 600; color: #222; text-decoration: none; display: block; }
 a:hover { color: #f21b3f; }
-time { font-size: 0.71875rem; color: #888; display: block; margin-top: 0.1875rem; }
+.meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.125rem 0.625rem; font-size: 0.71875rem; color: #888; margin-top: 0.1875rem; }
 .author { font-size: 0.75rem; color: #006a4e; font-weight: 600; }
 .ranked li { display: flex; gap: 0.625rem; }
 .rank {
