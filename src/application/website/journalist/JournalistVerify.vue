@@ -1,7 +1,7 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { api, bnDate } from "./journalistApi";
+import { api } from "./journalistApi";
 import "./journalist.css";
 
 const route = useRoute();
@@ -13,6 +13,18 @@ const result = ref(null);
 const state = ref(""); // "", "found", "notfound", "error"
 const message = ref("");
 let session = 0;
+
+// accept a few likely field names from the API
+const phone = computed(() => result.value?.phone ?? result.value?.mobile ?? result.value?.phone_number ?? "");
+const area = computed(() => result.value?.area ?? result.value?.bio ?? "");
+
+// English date for the verified card
+function enDate(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
 
 async function verify() {
   const n = number.value.trim();
@@ -74,21 +86,22 @@ onMounted(() => {
     </section>
 
     <section v-if="state === 'found' && result" class="result" :class="result.status === 'valid' ? 'ok' : 'warn'" role="status">
-      <h2 v-if="result.status === 'valid'">✔ যাচাইকৃত সাংবাদিক</h2>
-      <h2 v-else>⚠ কার্ডের মেয়াদ উত্তীর্ণ</h2>
+      <h2 v-if="result.status === 'valid'">{{ result.name }} <span id="verified-label">(✔ Verified)</span></h2>
+      <h2 v-else>{{ result.name }} (⚠ Card Expired)</h2>
 
       <div class="person">
         <img v-if="result.photo" :src="result.photo" :alt="result.name" />
         <dl>
-          <dt>নাম</dt><dd><b>{{ result.name }}</b></dd>
-          <template v-if="result.designation"><dt>পদবি</dt><dd>{{ result.designation }}</dd></template>
-          <dt>আইডি নম্বর</dt><dd>{{ result.journalist_number }}</dd>
-          <template v-if="result.card_issue_date"><dt>কার্ড ইস্যু</dt><dd>{{ bnDate(result.card_issue_date) }}</dd></template>
-          <template v-if="result.card_expiry_date"><dt>কার্ডের মেয়াদ</dt><dd>{{ bnDate(result.card_expiry_date) }}</dd></template>
+          <template v-if="result.designation"><dt>Designation</dt><dd>{{ result.designation }}</dd></template>
+          <dt>ID Number</dt><dd>{{ result.journalist_number }}</dd>
+          <dt>Phone</dt><dd>{{ phone || "—" }}</dd>
+          <dt>Area</dt><dd class="area">{{ area || "—" }}</dd>
+          <template v-if="result.card_issue_date"><dt>Card Issued</dt><dd>{{ enDate(result.card_issue_date) }}</dd></template>
+          <template v-if="result.card_expiry_date"><dt>Card Expiry</dt><dd>{{ enDate(result.card_expiry_date) }}</dd></template>
         </dl>
       </div>
 
-      <p v-if="result.status === 'expired'" class="note">এই কার্ডের মেয়াদ শেষ হয়ে গেছে। বর্তমান পরিচয় নিশ্চিত করতে আমাদের অফিসে যোগাযোগ করুন।</p>
+      <p v-if="result.status === 'expired'" class="note">This card has expired. Please contact our office to confirm current credentials.</p>
     </section>
 
     <p class="jn-muted" style="margin-top:20px">
@@ -109,6 +122,12 @@ onMounted(() => {
 .person img { width: 110px; height: 130px; object-fit: cover; border-radius: 6px; border: 1px solid #d8d8d8; }
 .person dl { margin: 0; flex: 1; min-width: 200px; display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 14.5px; }
 .person dt { color: #888; }
-.person dd { margin: 0; }
+.person dd { margin: 0; overflow-wrap: anywhere; }
+.person dd.area { white-space: pre-line; line-height: 1.6; }
+
 .note { margin-top: 14px !important; font-size: 14px; color: #6b5200; }
+
+#verified-label {
+  font-size: 13px;
+}
 </style>
