@@ -5,6 +5,7 @@ import { useCrudStore } from "@/store/crud";
 import CategoryNewsItem from "./components/CategoryNewsItem.vue";
 import AdBanner from "@/components/ads/AdBanner.vue";
 import AdPopup from "@/components/ads/AdPopup.vue";
+import BreakingTicker from "../landing_page/components/BreakingTicker.vue";
 
 const crud = useCrudStore();
 const route = useRoute();
@@ -136,11 +137,13 @@ watch(() => route.params.slug, (slug, oldSlug) => {
 
 <template>
   <div class="tag-page">
+    <BreakingTicker />
     <p v-if="notFound" class="state">দুঃখিত, এই ট্যাগটি খুঁজে পাওয়া যায়নি। <router-link to="/">হোম পেজে ফিরে যান</router-link></p>
     <p v-else-if="failed" class="state">সংবাদ লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।</p>
     <p v-else-if="initialLoading" class="state" role="status">লোড হচ্ছে ...</p>
 
     <template v-else-if="tag">
+      <BreakingTicker />
       <!-- Ad at the top of the page (from the backend: tag_banner_1) -->
       <AdBanner page="tag" name="tag_banner_1" />
 

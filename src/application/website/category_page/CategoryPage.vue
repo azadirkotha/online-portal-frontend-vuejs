@@ -7,6 +7,7 @@ import AdBanner from "@/components/ads/AdBanner.vue";
 import AdPopup from "@/components/ads/AdPopup.vue";
 import PlayIcon from "./components/PlayIcon.vue";
 import ViewCount from "./components/ViewCount.vue";
+import BreakingTicker from "../landing_page/components/BreakingTicker.vue";
 
 const GRID_COUNT = 6; // today's stories beside the lead (3 columns x 2 rows); the rest go in a row below
 
@@ -145,6 +146,7 @@ watch(() => route.params.slug, (slug, oldSlug) => {
 
 <template>
   <div class="category-page">
+    <BreakingTicker />
     <p v-if="notFound" class="state">দুঃখিত, এই বিভাগটি খুঁজে পাওয়া যায়নি। <router-link to="/">হোম পেজে ফিরে যান</router-link></p>
     <p v-else-if="failed" class="state">সংবাদ লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।</p>
     <p v-else-if="initialLoading" class="state" role="status">লোড হচ্ছে ...</p>

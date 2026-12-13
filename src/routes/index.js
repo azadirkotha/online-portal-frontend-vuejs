@@ -69,7 +69,7 @@ const routes = [
     //Journalists 
 
     { 
-        path: "/join", 
+        path: "/journalist/join", 
         component: () => import("@/application/website/journalist/JoinPage.vue"),
         meta: { layout: websiteLayout, isAuthenticated: true } 
     },

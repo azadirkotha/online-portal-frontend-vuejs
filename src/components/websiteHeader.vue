@@ -1,9 +1,8 @@
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onUnmounted, defineEmits } from "vue";
+import { ref, computed, defineEmits, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import MenuLink from "./MenuLink.vue";
 import { useHeaderData } from "@/composables/useHeaderData";
-import JournalistButtons from "./JournalistButtons.vue";
 import {
   usePortalDate,
   ARCHIVE_START,
@@ -12,17 +11,25 @@ import {
   todayKey,
 } from "@/composables/usePortalDate";
 
+// defineEmits is a compiler macro in <script setup>, so it must not be imported
 const emit = defineEmits(["date-change"]);
 
-// Where the two journalist links go. Change these to your real routes.
-const VERIFY_JOURNALIST_ROUTE = "/journalist/verify";
+// Where the journalist links go. Change these to your real routes.
+const LOGIN_JOURNALIST_ROUTE = "/journalist/login";
 const JOIN_JOURNALIST_ROUTE = "/journalist/join";
+const VERIFY_JOURNALIST_ROUTE = "/journalist/verify";
 
 /* =====================================================================
- * Data from the Rust API (GET /api/header): logo, name, menu, featured stories
+ * Data from the Rust API (GET /header): logo, name, contact info, menu
  * (featured stories are no longer shown in the header, so `featured` is unused)
  * ===================================================================== */
 const { site, menu, load: loadHeader } = useHeaderData();
+
+// Contact info for the topbar (site settings: contact_phone / contact_email)
+const phone = computed(() => (site.value.contact_phone || "").trim());
+const email = computed(() => (site.value.contact_email || "").trim());
+// keep only digits and a leading + so tel: links dial correctly on phones
+const phoneHref = computed(() => "tel:" + phone.value.replace(/[^\d+]/g, ""));
 
 // One menu definition, used by both the desktop navbar and the mobile menu.
 // Items that have `children` become a dropdown.
@@ -42,10 +49,12 @@ const navItems = computed(() =>
 const isMenuOpen = ref(false);
 const isSearchOpen = ref(false); // desktop popup
 const isMobileSearchOpen = ref(false); // tablet / phone panel
+const isJournalistOpen = ref(false); // topbar journalist dropdown
 const searchQuery = ref("");
 const searchInput = ref(null);
 const mobileSearchInput = ref(null);
 const searchWrap = ref(null);
+const journalistWrap = ref(null);
 const router = useRouter();
 
 const activeDropdown = ref(null);
@@ -70,6 +79,7 @@ const toggleMobileSearch = async () => {
 const closeSearch = () => {
   isSearchOpen.value = false;
   isMobileSearchOpen.value = false;
+  isJournalistOpen.value = false;
 };
 const submitSearch = (q = searchQuery.value) => {
   const query = String(q).trim();
@@ -96,6 +106,9 @@ const closeOnOutside = (e) => {
   }
   if (isMobileSearchOpen.value && !e.target.closest?.(".mobile-search-panel, .mobile-search-btn")) {
     isMobileSearchOpen.value = false;
+  }
+  if (isJournalistOpen.value && journalistWrap.value && !journalistWrap.value.contains(e.target)) {
+    isJournalistOpen.value = false;
   }
 };
 // any navigation (menu, search result...) tidies up the open panels
@@ -238,6 +251,12 @@ const handleScroll = () => {
   ticking = true;
   requestAnimationFrame(updateScrolled);
 };
+
+// the topbar collapses away on scroll, so its dropdown must close with it
+watch(isScrolled, (scrolled) => {
+  if (scrolled) isJournalistOpen.value = false;
+});
+
 onMounted(() => {
   loadHeader(portalDate.value || null);
   window.addEventListener("scroll", handleScroll, { passive: true });
@@ -261,14 +280,19 @@ onUnmounted(() => {
       <div class="collapse-inner">
         <div class="topbar">
           <div class="container">
+            <!-- left: date -->
             <div class="topbar-left">
               <span class="date" :class="{ archive: isArchive }">
                 📅 {{ topbarDate }}<template v-if="isArchive"> • আর্কাইভ</template>
               </span>
             </div>
 
-            <!-- the past-day button sits in the middle -->
+            <!-- center: email (the past-day button is parked for now) -->
             <div class="topbar-center">
+              <a v-if="email" :href="'mailto:' + email" class="topbar-contact" :tabindex="isScrolled ? -1 : 0">
+                আমাদের কাছে লেখা পাঠান  : {{ email }}
+              </a>
+              <!-- past-day portal button, parked for now:
               <button
                 type="button"
                 class="archive-btn"
@@ -278,10 +302,44 @@ onUnmounted(() => {
               >
                 {{ isArchive ? "আজকে পোর্টালে ফেরত যান" : "বিগত দিনের পোর্টাল দেখুন" }}
               </button>
+              -->
             </div>
 
+            <!-- right: phone, then the journalist dropdown (login + join + verify) -->
             <div class="topbar-right">
-              <JournalistButtons />
+              <a v-if="phone" :href="phoneHref" class="topbar-contact" :tabindex="isScrolled ? -1 : 0">
+                📞 {{ phone }}
+              </a>
+
+              <div ref="journalistWrap" class="journalist-menu">
+                <button
+                  type="button"
+                  class="journalist-btn"
+                  :class="{ active: isJournalistOpen }"
+                  aria-haspopup="true"
+                  :aria-expanded="isJournalistOpen"
+                  :tabindex="isScrolled ? -1 : 0"
+                  @click="isJournalistOpen = !isJournalistOpen"
+                >
+                  সাংবাদিক
+                  <svg class="chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+                <transition name="dropdown-fade">
+                  <div v-if="isJournalistOpen" class="journalist-dropdown">
+                    <router-link :to="LOGIN_JOURNALIST_ROUTE" class="dropdown-item" @click="isJournalistOpen = false">
+                      সাংবাদিক লগইন
+                    </router-link>
+                    <router-link :to="JOIN_JOURNALIST_ROUTE" class="dropdown-item" @click="isJournalistOpen = false">
+                      সাংবাদিক হিসেবে যুক্ত হোন
+                    </router-link>
+                    <router-link :to="VERIFY_JOURNALIST_ROUTE" class="dropdown-item" @click="isJournalistOpen = false">
+                      সাংবাদিক যাচাই করুন
+                    </router-link>
+                  </div>
+                </transition>
+              </div>
             </div>
           </div>
         </div>
@@ -452,8 +510,9 @@ onUnmounted(() => {
         </template>
 
         <div class="mobile-journalist">
-          <router-link :to="VERIFY_JOURNALIST_ROUTE" class="mobile-nav-link" @click="closeMobileMenu">সাংবাদিক যাচাই করুন</router-link>
+          <router-link :to="LOGIN_JOURNALIST_ROUTE" class="mobile-nav-link" @click="closeMobileMenu">সাংবাদিক লগইন</router-link>
           <router-link :to="JOIN_JOURNALIST_ROUTE" class="mobile-nav-link" @click="closeMobileMenu">সাংবাদিক হিসেবে যুক্ত হোন</router-link>
+          <router-link :to="VERIFY_JOURNALIST_ROUTE" class="mobile-nav-link" @click="closeMobileMenu">সাংবাদিক যাচাই করুন</router-link>
         </div>
       </div>
     </transition>
@@ -536,11 +595,15 @@ onUnmounted(() => {
 }
 .collapse-wrap.collapsed .collapse-inner { opacity: 0; }
 
+/* The collapse wrapper clips overflow, which would cut off the journalist dropdown.
+   While the topbar is open let it out; once it collapses it clips everything again. */
+.topbar-wrap:not(.collapsed) .collapse-inner { overflow: visible; }
+
 /* Scrolled state */
 .news-header.scrolled { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
 .news-header.scrolled .navbar { padding: 0.25rem 0; }
 
-/* Topbar: date (left) · past-day button (centre) · journalist links (right).
+/* Topbar: date (left) · email (centre) · phone + journalist dropdown (right).
    White like the header, with a thin divider so it still reads as its own strip. */
 .topbar {
   background: #fff;
@@ -551,20 +614,44 @@ onUnmounted(() => {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.75rem;
 }
 .topbar-left { min-width: 0; }
-.topbar-center { display: flex; justify-content: center; }
-.topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem; min-width: 0; }
+.topbar-center { display: flex; justify-content: center; min-width: 0; }
+.topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; min-width: 0; }
 .date { font-weight: 500; color: #555; }
 .date.archive { font-weight: 700; color: #c62828; }
-.topbar-link, .admin-link {
+
+/* phone + email links */
+.topbar-contact {
+  display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
   color: #333; text-decoration: none; font-weight: 600; white-space: nowrap;
   padding: 0.25rem 0.625rem; border-radius: 4px; transition: background 0.3s, color 0.3s;
 }
-.topbar-link:hover, .admin-link:hover { background: #fdecec; color: #c62828; }
-.topbar-link:focus-visible { outline: 2px solid #c62828; outline-offset: 2px; }
+.topbar-contact:hover { background: #fdecec; color: #c62828; }
+.topbar-contact:focus-visible { outline: 2px solid #c62828; outline-offset: 2px; }
 
-/* Same box as the links (padding 4px, no border, no extra line-height) so the topbar keeps its height.
-   The outline is drawn with an inset box-shadow, which takes no space.
-   Default: red text with a red outline. Back-to-today state: solid red with white text. */
+/* Journalist dropdown button: same look as the old past-day button
+   (red text + red outline, solid red while open or hovered). */
+.journalist-menu { position: relative; flex-shrink: 0; }
+.journalist-btn {
+  display: inline-flex; align-items: center; gap: 0.375rem;
+  font-family: inherit; font-size: 0.75rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+  line-height: normal; margin: 0; border: 0; border-radius: 50px; padding: 0.25rem 0.875rem;
+  color: #c62828; background: #fff;
+  box-shadow: inset 0 0 0 1px #c62828;
+  transition: background 0.25s, color 0.25s;
+}
+.journalist-btn:hover, .journalist-btn.active { background: #c62828; color: #fff; }
+.journalist-btn.active .chevron { transform: rotate(180deg); }
+.journalist-btn:focus-visible { outline: 2px solid #c62828; outline-offset: 2px; }
+.journalist-btn .chevron { width: 0.75rem; height: 0.75rem; margin-left: 0; }
+
+.journalist-dropdown {
+  position: absolute; top: calc(100% + 0.375rem); right: 0; min-width: 14rem;
+  background: #fff; border-top: 3px solid #c62828; border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); padding: 0.375rem; z-index: 120;
+}
+
+/* Past-day button. Parked in the topbar for now, styles kept for when it returns.
+   The outline is drawn with an inset box-shadow, which takes no space. */
 .archive-btn {
   font-family: inherit; font-size: 0.75rem; font-weight: 600; white-space: nowrap; cursor: pointer;
   line-height: normal; margin: 0; border: 0; border-radius: 50px; padding: 0.25rem 0.875rem;
@@ -679,7 +766,7 @@ onUnmounted(() => {
 }
 .search-go:hover { background: #b71c1c; }
 
-/* Desktop dropdown (plain list of names), centered under its parent */
+/* Dropdown lists (desktop menu + journalist menu share the item style) */
 .dropdown {
   position: absolute; top: 100%; left: 50%; margin-left: -6.5rem; background: #fff;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); border-radius: 8px;
@@ -828,13 +915,11 @@ onUnmounted(() => {
   .news-header.scrolled .brand-name { font-size: 1.5rem; }
 }
 @media (max-width: 900px) {
-  .topbar-left { display: none; }
-  .topbar .container { grid-template-columns: auto 1fr; }
+  /* date and email are hidden on tablets/phones; phone + journalist button remain */
+  .topbar-left, .topbar-center { display: none; }
+  .topbar .container { grid-template-columns: 1fr; }
 }
 @media (max-width: 768px) {
-  /* the past-day button lives in the mobile menu here; the two journalist links share the bar */
-  .topbar-center { display: none; }
-  .topbar .container { grid-template-columns: 1fr; }
   .topbar-right { justify-content: space-between; }
   .main-header { padding: 0.625rem 0; }
   .brand-icon img { height: 2.75rem; }
@@ -851,7 +936,7 @@ onUnmounted(() => {
   .header-content { gap: 0.25rem; }
   .mobile-search-btn, .menu-toggle { padding: 0.375rem; }
   .topbar { font-size: 0.75rem; }
-  .topbar-link { padding: 0.25rem 0.375rem; }
+  .topbar-contact { padding: 0.25rem 0.375rem; }
 }
 </style>
 

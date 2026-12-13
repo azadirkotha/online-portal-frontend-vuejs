@@ -7,6 +7,7 @@ import AdBox from "@/components/ads/AdBox.vue";
 import AdBanner from "@/components/ads/AdBanner.vue";
 import AdPopup from "@/components/ads/AdPopup.vue";
 import RelatedNews from "./components/RelatedNews.vue";
+import BreakingTicker from "../landing_page/components/BreakingTicker.vue";
 
 /*
   Ads on this page come from the backend (Admin -> Ads -> place them in these spots):
@@ -152,6 +153,7 @@ watch(() => route.params.slug, (slug) => slug && init(slug));
 
 <template>
   <div class="details-page">
+    <BreakingTicker />
     <!-- ad 1: leaderboard above the story -->
     <AdBanner page="article" name="article_banner_1" />
 

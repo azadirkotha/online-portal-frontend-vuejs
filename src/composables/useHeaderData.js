@@ -12,7 +12,10 @@ const API = (process.env.VUE_APP_BASE_API_URL || "http://127.0.0.1:3000").replac
  * Pass the past-day portal's date to get that day's featured stories; null/undefined = today.
  */
 export function useHeaderData() {
-  const site = ref({ name: "", slogan: "", logo: "", logo_wordmark: "", favicon: "" });
+  const site = ref({
+    name: "", slogan: "", logo: "", logo_wordmark: "", favicon: "",
+    contact_phone: "", contact_email: "",
+  });
   const menu = ref([]);
   const categories = ref([]);
   const featured = ref([]);
