@@ -13,6 +13,24 @@ const props = defineProps({
 const shareOrigin = (process.env.VUE_APP_BASE_API_URL || "").replace(/\/api\/?$/, "");
 const shareUrl = computed(() => `${shareOrigin}/share/${encodeURIComponent(props.article.slug)}`);
 
+// YouTube video story: the API sends youtube_embed_url (and youtube_id). Only the id is trusted,
+// so the iframe address is always a youtube-nocookie embed.
+const youtubeSrc = computed(() => {
+  const a = props.article;
+  if (!a.isVideo) return "";
+  if (a.youtubeEmbedUrl) return a.youtubeEmbedUrl;
+  return a.youtubeId ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.youtubeId)}` : "";
+});
+
+// const youtubeSrc = computed(() => {
+//   const a = props.article;
+//   if (!a.isVideo) return "";
+//   const base =
+//     a.youtubeEmbedUrl ||
+//     (a.youtubeId ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.youtubeId)}` : "");
+//   return base ? `${base}?rel=0&playsinline=1` : "";
+// });
+
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // Split the HTML body into top-level blocks so the inline ad can sit after the 2nd one
@@ -52,11 +70,26 @@ const blocks = computed(() => {
 
     <ShareButtons :url="shareUrl" :title="article.title" />
 
-    <!-- video story: the player (the featured photo is its poster); written story: the photo -->
-    <template v-if="article.isVideo && article.videoUrl">
+    <!-- YouTube video story: embedded YouTube player -->
+    <template v-if="youtubeSrc">
+      <div class="yt">
+        <iframe
+          :src="youtubeSrc"
+          :title="article.title"
+          allowfullscreen
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        ></iframe>
+      </div>
+      <p v-if="article.caption" class="video-caption">{{ article.caption }}</p>
+    </template>
+    <!-- uploaded video story: the player (the featured photo is its poster) -->
+    <template v-else-if="article.isVideo && article.videoUrl">
       <VideoPlayer class="video" :src="article.videoUrl" :poster="article.image" :title="article.title" />
       <p v-if="article.caption" class="video-caption">{{ article.caption }}</p>
     </template>
+    <!-- written story: the photo -->
     <figure v-else class="photo">
       <img :src="article.image" :alt="article.caption" />
       <figcaption>{{ article.caption }}</figcaption>
@@ -110,6 +143,9 @@ h1 {
 }
 
 .video { margin: 0 0 0.5rem; }
+/* YouTube player: responsive 16:9 */
+.yt { margin: 0 0 0.5rem; background: #000; }
+.yt iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 .video-caption {
   font-size: 0.8125rem; line-height: 1.5; color: #666; margin: 0 0 1.25rem; padding-top: 0.375rem;
   border-top: 2px solid #006a4e;

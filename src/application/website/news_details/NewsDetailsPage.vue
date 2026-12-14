@@ -55,8 +55,12 @@ const normalize = (a) => ({
   tags: a.tags || [],
   // video story: the file the custom player plays (the featured photo is its poster)
   isVideo: a.media_type === "video",
+  videoSource: a.video_source || "upload", // "upload" | "youtube"
   videoUrl: a.video_url || "",
   videoMime: a.video_mime || "",
+  // YouTube video story: ArticleBody shows the YouTube player instead of the file player
+  youtubeId: a.youtube_id || "",
+  youtubeEmbedUrl: a.youtube_embed_url || "",
 });
 
 const normalizeRelated = (a) => ({
