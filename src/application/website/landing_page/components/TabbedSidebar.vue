@@ -1,7 +1,7 @@
 <!-- TabbedSidebar.vue -->
 <script setup>
 import { ref, defineProps } from "vue";
-import ViewCount from './ViewCount.vue'
+// import ViewCount from './ViewCount.vue'
 defineProps({ tabs: { type: Object, required: true } });
 
 const labels = { editorial: "সম্পাদকীয়", opinion: "মতামত" };
@@ -32,7 +32,7 @@ const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮
             <span v-if="item.author" class="author">{{ item.author }}</span>
             <div class="meta">
               <time>{{ item.date }}</time>
-              <ViewCount :count="item.views" />
+              <!-- <ViewCount :count="item.views" /> -->
             </div>
           </div>
         </li>

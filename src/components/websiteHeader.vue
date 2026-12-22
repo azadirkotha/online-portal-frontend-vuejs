@@ -442,7 +442,7 @@ onUnmounted(() => {
                     ref="searchInput"
                     v-model="searchQuery"
                     type="text"
-                    placeholder="খবর, প্রার্থী কিংবা পার্টি খুঁজুন ..."
+                    placeholder="খবর খুঁজুন ..."
                     @keydown.esc="isSearchOpen = false"
                   />
                   <button type="submit" class="search-go">খুঁজুন</button>
@@ -462,7 +462,7 @@ onUnmounted(() => {
             ref="mobileSearchInput"
             v-model="searchQuery"
             type="search"
-            placeholder="খবর, প্রার্থী কিংবা পার্টি খুঁজুন ..."
+            placeholder="খবর খুঁজুন ..."
             @keydown.esc="isMobileSearchOpen = false"
           />
           <button type="submit" class="search-go">খুঁজুন</button>

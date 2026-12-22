@@ -2,7 +2,7 @@
 <script setup>
 import { computed, defineProps } from 'vue'
 import PlayIcon from './PlayIcon.vue'
-import ViewCount from './ViewCount.vue'
+// import ViewCount from './ViewCount.vue'
 
 const MAX_OTHERS = 8; // stories shown beside the lead
 
@@ -34,7 +34,7 @@ const showEnd = computed(() => others.value.length < MAX_OTHERS);
         <div class="news-content">
           <div class="meta">
             <span class="news-date">{{ items[0].date }}</span>
-            <ViewCount :count="items[0].views" />
+            <!-- <ViewCount :count="items[0].views" /> -->
           </div>
           <router-link :to="'/news/' + encodeURIComponent(items[0].slug)"><h3>{{ items[0].title }}</h3></router-link>
           <p v-if="items[0].summary" class="details">{{ items[0].summary }}</p>

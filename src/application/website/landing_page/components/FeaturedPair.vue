@@ -2,7 +2,7 @@
 <script setup>
 import { defineProps } from 'vue'
 import PlayIcon from './PlayIcon.vue'
-import ViewCount from './ViewCount.vue'
+// import ViewCount from './ViewCount.vue'
 defineProps({ stories: { type: Array, required: true } });
 </script>
 
@@ -18,7 +18,7 @@ defineProps({ stories: { type: Array, required: true } });
         <div class="body">
           <div class="meta">
             <time>{{ s.date }}</time>
-            <ViewCount :count="s.views" />
+            <!-- <ViewCount :count="s.views" /> -->
           </div>
           <h3>{{ s.title }}</h3>
           <p>{{ s.summary }}</p>

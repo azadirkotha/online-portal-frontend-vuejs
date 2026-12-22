@@ -65,7 +65,7 @@ const blocks = computed(() => {
     <div class="meta">
       <span class="author">{{ article.author }}</span>
       <time>প্রকাশ: {{ article.date }}</time>
-      <span v-if="article.views" class="views">পঠিত: {{ article.views }}</span>
+      <!-- <span v-if="article.views" class="views">পঠিত: {{ article.views }}</span> -->
     </div>
 
     <ShareButtons :url="shareUrl" :title="article.title" />

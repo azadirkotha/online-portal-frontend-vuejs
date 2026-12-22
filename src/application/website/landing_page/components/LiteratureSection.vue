@@ -2,7 +2,7 @@
 <script setup>
 import { computed, defineProps } from 'vue'
 import PlayIcon from './PlayIcon.vue'
-import ViewCount from './ViewCount.vue'
+// import ViewCount from './ViewCount.vue'
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -33,7 +33,7 @@ const right = computed(() => props.items.slice(3, 5));
           </router-link>
           <div class="meta">
             <span>{{ s.date }}</span>
-            <ViewCount :count="s.views" />
+            <!-- <ViewCount :count="s.views" /> -->
           </div>
           <router-link :to="'/news/' + encodeURIComponent(s.slug)"><h4>{{ s.title }}</h4></router-link>
           <p v-if="s.summary" class="details" :class="s.image ? 'with-img' : 'no-img'">{{ s.summary }}</p>

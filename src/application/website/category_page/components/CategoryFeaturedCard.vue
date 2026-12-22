@@ -3,7 +3,7 @@
 <script setup>
 import { defineProps } from "vue";
 import PlayIcon from "./PlayIcon.vue";
-import ViewCount from "./ViewCount.vue";
+// import ViewCount from "./ViewCount.vue";
 defineProps({ story: { type: Object, required: true } });
 </script>
 
@@ -19,7 +19,7 @@ defineProps({ story: { type: Object, required: true } });
     <h2><router-link :to="story.to">{{ story.title }}</router-link></h2>
     <div class="meta">
       <time>{{ story.date }}</time>
-      <ViewCount :count="story.views" />
+      <!-- <ViewCount :count="story.views" /> -->
     </div>
     <p class="details">{{ story.summary }}</p>
     <router-link :to="story.to" class="read-more">{{ story.isVideo ? "ভিডিও দেখুন" : "বিস্তারিত পড়ুন" }}</router-link>
